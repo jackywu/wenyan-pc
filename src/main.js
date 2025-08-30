@@ -279,6 +279,55 @@ async function onCopy(button) {
     }, 1000);
 }
 
+async function onExportDocx(button) {
+    if (!window.htmlDocx) {
+        await message('HtmlToDocx 加载失败');
+        return;
+    }
+
+    // 获取渲染好的 HTML 内容
+    const iframe = document.getElementById('rightFrame');
+    const iframeWindow = iframe.contentWindow;
+    let htmlValue = '';
+    if (platform === 'gzh') {
+        htmlValue = await iframeWindow.getContentForGzh();
+    } else if (platform === 'zhihu') {
+        htmlValue = iframeWindow.getContentWithMathImg();
+    } else if (platform === 'juejin') {
+        htmlValue = iframeWindow.getPostprocessMarkdown();
+    } else if (platform === 'medium') {
+        htmlValue = iframeWindow.getContentForMedium();
+    } else {
+        htmlValue = iframeWindow.getContent();
+    }
+
+    // 弹出保存文件对话框
+    const filePath = await save({
+        filters: [
+            {
+                name: 'Word Document',
+                extensions: ['docx']
+            }
+        ]
+    });
+    if (!filePath) return;
+
+    try {
+        const docx = await window.htmlDocx.asBlob(htmlValue);
+        // docx 可能是 ArrayBuffer 或 Blob
+        let arrayBuffer;
+        if (docx instanceof Blob) {
+            arrayBuffer = await docx.arrayBuffer();
+        } else {
+            arrayBuffer = docx;
+        }
+        await writeAsBinary(filePath, arrayBuffer);
+        await message('导出成功');
+    } catch (error) {
+        await message(`${error}`, '导出失败');
+    }
+}
+
 function displayThemeOverlay() {
     const themeOverlay = document.getElementById('themeOverlay');
     themeOverlay.style.display = 'block';
