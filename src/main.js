@@ -279,6 +279,41 @@ async function onCopy(button) {
     }, 1000);
 }
 
+
+async function saveMarkdownFile() {
+    // 获取左侧编辑器内容
+    const iframe = document.getElementById('leftFrame');
+    const iframeWindow = iframe.contentWindow;
+    let content = '';
+    // 尝试获取内容
+    if (typeof iframeWindow.getContent === 'function') {
+        content = iframeWindow.getContent();
+    } else if (iframeWindow.document && iframeWindow.document.body) {
+        content = iframeWindow.document.body.innerText;
+    }
+    if (!content) {
+        await message('没有可保存的内容');
+        return;
+    }
+    // 弹出保存文件对话框
+    const filePath = await save({
+        filters: [
+            {
+                name: 'Markdown',
+                extensions: ['md', 'markdown']
+            }
+        ]
+    });
+    if (!filePath) return;
+    try {
+        await writeAsText(filePath, content);
+        await message('保存成功');
+    } catch (error) {
+        await message(`${error}`, '保存失败');
+    }
+}
+
+
 async function onExportDocx(button) {
     if (!window.htmlDocx) {
         await message('HtmlToDocx 加载失败');

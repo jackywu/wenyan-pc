@@ -15,7 +15,7 @@
  */
 
 const { fetch: tauriFetch } = window.parent.__TAURI__.http;
-const { readTextFile, writeFile } = window.parent.__TAURI__.fs;
+const { readTextFile, writeFile, writeTextFile } = window.parent.__TAURI__.fs;
 const { open: openShell } = window.parent.__TAURI__.shell;
 const Database = window.parent.__TAURI__.sql;
 const imgType = ['image/bmp', 'image/png', 'image/jpeg', 'image/gif', 'video/mp4'];
@@ -156,6 +156,11 @@ async function readAsText(resourcePath) {
 
 async function writeAsBinary(filePath, arrayBuffer) {
     await writeFile(filePath, arrayBuffer);
+}
+
+
+async function writeAsText(filePath, content) {
+    await writeTextFile(filePath, content);
 }
 
 async function setLastArticle(content) {
