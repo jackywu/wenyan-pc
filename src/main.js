@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const { resolveResource } = window.__TAURI__.path;
+const { resolveResource, homeDir } = window.__TAURI__.path;
 const { getCurrentWindow } = window.__TAURI__.window;
 const { save, open, message } = window.__TAURI__.dialog;
 const { writeHtml, writeText } = window.__TAURI__.clipboardManager;
@@ -297,6 +297,7 @@ async function saveMarkdownFile() {
     }
     // 弹出保存文件对话框
     const filePath = await save({
+        defaultPath: await homeDir(),
         filters: [
             {
                 name: 'Markdown',
@@ -338,6 +339,7 @@ async function onExportDocx(button) {
 
     // 弹出保存文件对话框
     const filePath = await save({
+        defaultPath: await homeDir(),
         filters: [
             {
                 name: 'Word Document',
